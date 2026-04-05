@@ -1,0 +1,19 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: vitalia_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: vitaliadb
+    ports:
+      - "5432:5432"
+    volumes:
+      - vitalia_pg_data:/var/lib/postgresql/data
+
+volumes:
+  vitalia_pg_data:

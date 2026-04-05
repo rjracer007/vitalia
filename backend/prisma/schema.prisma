@@ -1,0 +1,86 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- ENUMS (Listas de valores permitidos) ---
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+// --- MODELOS (Tablas) ---
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  password     String        // Contraseña encriptada (bcrypt)
+  role         Role          @default(CLIENT)
+  appointments Appointment[] // Relación: Un usuario puede tener muchas citas
+  reservations Reservation[] // Relación: Un usuario puede tener muchas reservas
+  reviews      Review[]      // Relación: Un usuario puede dejar muchas reseñas
+  createdAt    DateTime      @default(now())
+}
+
+model Vehicle {
+  id           String        @id @default(uuid())
+  make         String
+  model        String
+  year         Int
+  price        Float?        // Opcional: Los conceptos de Vitalia podrían no tener precio aún
+  mileage      Int?
+  status       VehicleStatus @default(AVAILABLE)
+  isConcept    Boolean       @default(false) // Bandera para la "Vitalia Concept Gallery"
+  images       String[]      // Arreglo con las URLs de las imágenes
+  description  String?
+  appointments Appointment[]
+  reservations Reservation[] 
+  reviews      Review[]
+  createdAt    DateTime      @default(now())
+}
+
+model Appointment {
+  id         String   @id @default(uuid())
+  date       DateTime
+  status     String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  vehicleId  String
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+  createdAt  DateTime @default(now())
+}
+
+model Reservation {
+  id         String   @id @default(uuid())
+  amount     Float    // Monto pagado para apartar
+  status     String   @default("COMPLETED") 
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  vehicleId  String   @unique // Clave: Un vehículo solo puede tener UNA reserva activa
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+  createdAt  DateTime @default(now())
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  rating     Int      // 1 a 5 estrellas
+  comment    String?
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  vehicleId  String
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+  createdAt  DateTime @default(now())
+}

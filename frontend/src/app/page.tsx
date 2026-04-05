@@ -1,65 +1,121 @@
-import Image from "next/image";
+// src/app/page.tsx
+import Link from 'next/link';
+import VehicleCard from '@/components/VehicleCard';
 
-export default function Home() {
+interface Vehicle {
+  id: string;
+  make: string;
+  model: string;
+  year: number;
+  price: number | null;
+  images: string[];
+  isConcept: boolean;
+}
+
+// Traemos los vehículos, pero filtramos para mostrar solo algunos en la portada
+async function getFeaturedVehicles(): Promise<Vehicle[]> {
+  try {
+    const res = await fetch('http://localhost:4000/api/vehicles', { cache: 'no-store' });
+    if (!res.ok) throw new Error('Error de conexión');
+    
+    const allVehicles: Vehicle[] = await res.json();
+    
+    // Filtramos para quitar los conceptos y mostramos solo los primeros 3 (los más recientes)
+    return allVehicles.filter(v => !v.isConcept).slice(0, 3);
+  } catch (error) {
+    console.error(error);
+    return []; // Si hay error, devolvemos un arreglo vacío para no romper la página
+  }
+}
+
+export default async function HomePage() {
+  const featuredVehicles = await getFeaturedVehicles();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="bg-black min-h-screen">
+      
+      {/* SECCIÓN HERO (PORTADA PRINCIPAL) */}
+      <section className="relative h-screen flex items-center justify-center overflow-hidden">
+        {/* Imagen de fondo oscura e imponente */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black z-10"></div>
+          <img 
+            src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&q=80&w=2000" 
+            alt="Vitalia Hero" 
+            className="w-full h-full object-cover opacity-60"
+          />
+        </div>
+
+        <div className="relative z-20 text-center px-4 max-w-4xl mx-auto mt-16">
+          <h2 className="text-rose-500 font-bold tracking-[0.3em] uppercase text-sm md:text-base mb-4">
+            El futuro de la conducción
+          </h2>
+          <h1 className="text-6xl md:text-8xl font-black text-white uppercase tracking-tighter mb-6">
+            Vitalia
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-zinc-300 text-lg md:text-2xl font-light mb-10 max-w-2xl mx-auto leading-relaxed">
+            Ingeniería de precisión, diseño vanguardista y potencia sin compromisos. Descubre nuestra nueva línea de vehículos.
           </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link 
+              href="/inventario" 
+              className="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-bold px-8 py-4 rounded-xl transition-all uppercase tracking-widest text-sm shadow-lg shadow-rose-900/30"
+            >
+              Explorar Catálogo
+            </Link>
+            <Link 
+              href="/conceptos" 
+              className="w-full sm:w-auto bg-transparent border-2 border-zinc-700 hover:border-white text-white font-bold px-8 py-4 rounded-xl transition-all uppercase tracking-widest text-sm"
+            >
+              Ver Conceptos
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* SECCIÓN DE MODELOS DESTACADOS */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex justify-between items-end mb-12 border-b border-zinc-800 pb-6">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tight">
+              Modelos <span className="text-rose-500">Destacados</span>
+            </h2>
+            <p className="text-zinc-400 mt-2">Disponibles para entrega inmediata o prueba de manejo.</p>
+          </div>
+          <Link href="/inventario" className="hidden sm:block text-zinc-400 hover:text-white uppercase tracking-widest text-xs font-bold transition-colors">
+            Ver Todos →
+          </Link>
         </div>
-      </main>
+
+        {featuredVehicles.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredVehicles.map((vehicle) => (
+              <VehicleCard 
+                key={vehicle.id}
+                id={vehicle.id}
+                make={vehicle.make}
+                model={vehicle.model}
+                year={vehicle.year}
+                price={vehicle.price !== null ? vehicle.price : undefined}
+                imageUrl={vehicle.images[0]}
+                isConcept={vehicle.isConcept}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 bg-zinc-900/30 rounded-2xl border border-zinc-800 border-dashed">
+            <p className="text-zinc-500">No hay vehículos de producción destacados en este momento.</p>
+          </div>
+        )}
+        
+        {/* Botón visible solo en móviles */}
+        <div className="mt-8 text-center sm:hidden">
+          <Link href="/inventario" className="inline-block border-b border-rose-500 text-rose-500 hover:text-rose-400 uppercase tracking-widest text-xs font-bold pb-1 transition-colors">
+            Ver Todo El Inventario
+          </Link>
+        </div>
+      </section>
+
     </div>
   );
-}
+} 

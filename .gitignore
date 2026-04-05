@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# Archivos de entorno (¡AQUÍ ESTÁN TUS CONTRASEÑAS!)
+.env
+.env.local
+backend/.env
+frontend/.env.local
+
+# Compilados de Next.js y TypeScript
+.next/
+dist/
+backend/dist/
+
+# Logs y SO
+npm-debug.log*
+.DS_Store
